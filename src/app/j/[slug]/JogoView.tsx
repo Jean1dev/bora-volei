@@ -8,6 +8,7 @@ import { ListaJogadores } from "@/components/ListaJogadores";
 import { Segments } from "@/components/Segments";
 import { Toast, useToast } from "@/components/Toast";
 import { dataCurta, diaSemanaLongo, formatValor, horaCurta, ordinal, valorPorPessoa } from "@/lib/format";
+import { limparNome, validarNome } from "@/lib/nome";
 import { cancelarInscricao, inscrever, type Inscricao, type Jogo } from "@/lib/jogos";
 import { dividirLista } from "@/lib/lista";
 import { mensagemJogo, whatsapp } from "@/lib/share";
@@ -52,11 +53,12 @@ export function JogoView(props: { jogo: Jogo; inscricoes: Inscricao[]; jaAcontec
   }, [sumiu, jogo.slug]);
 
   async function entrar() {
-    const n = nome.trim();
-    if (!n) {
-      avisar("Põe seu nome primeiro");
+    const erro = validarNome(nome);
+    if (erro) {
+      avisar(erro);
       return;
     }
+    const n = limparNome(nome);
     setEnviando(true);
     try {
       const r = await inscrever(jogo.slug, n);
